@@ -146,6 +146,14 @@ public abstract class DeserializationContext
      * used to prevent unbounded recursion for deeply nested wrapper Arrays.
      */
     protected transient int _objectRecursionDepth;
+
+    /**
+     * Current nesting level of single-element Arrays being unwrapped for
+     * primitive (and other scalar) values (with
+     * {@link DeserializationFeature#UNWRAP_SINGLE_VALUE_ARRAYS}),
+     * used to prevent unbounded recursion for deeply nested wrapper Arrays.
+     */
+    protected transient int _primitiveRecursionDepth;
     
     /*
     /**********************************************************
@@ -170,6 +178,7 @@ public abstract class DeserializationContext
         _cache = cache;
         _featureFlags = 0;
         _objectRecursionDepth = 0;
+        _primitiveRecursionDepth = 0;
         _config = null;
         _injectableValues = null;
         _view = null;
@@ -185,6 +194,7 @@ public abstract class DeserializationContext
         _config = src._config;
         _featureFlags = src._featureFlags;
         _objectRecursionDepth = 0;
+        _primitiveRecursionDepth = 0;
         _view = src._view;
         _parser = src._parser;
         _injectableValues = src._injectableValues;
@@ -204,6 +214,7 @@ public abstract class DeserializationContext
         _config = config;
         _featureFlags = config.getDeserializationFeatures();
         _objectRecursionDepth = 0;
+        _primitiveRecursionDepth = 0;
         _view = config.getActiveView();
         _parser = p;
         _injectableValues = injectableValues;
@@ -220,6 +231,7 @@ public abstract class DeserializationContext
         _config = src._config;
         _featureFlags = src._featureFlags;
         _objectRecursionDepth = 0;
+        _primitiveRecursionDepth = 0;
         _view = src._view;
         _injectableValues = null;
     }
@@ -394,6 +406,31 @@ public abstract class DeserializationContext
      */
     public final void resetObjectRecursionDepth() {
         _objectRecursionDepth = 0;
+    }
+
+    /**
+     * Accessor for the current nesting level of single-element Arrays being
+     * unwrapped for primitive (and other scalar) values, when
+     * {@link DeserializationFeature#UNWRAP_SINGLE_VALUE_ARRAYS} is enabled.
+     */
+    public final int getPrimitiveRecursionDepth() {
+        return _primitiveRecursionDepth;
+    }
+
+    /**
+     * Method called when descending into a single-element wrapper Array
+     * of a primitive (or other scalar) value.
+     */
+    public final void incPrimitiveRecursionDepth() {
+        _primitiveRecursionDepth += 1;
+    }
+
+    /**
+     * Method called once unwrapped primitive (or other scalar) value has been
+     * deserialized.
+     */
+    public final void resetPrimitiveRecursionDepth() {
+        _primitiveRecursionDepth = 0;
     }
     
     /**
