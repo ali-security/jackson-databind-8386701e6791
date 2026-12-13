@@ -1,0 +1,30 @@
+name: seal-build
+
+# Build-and-pack only: the test suite runs on Travis (.travis.yml).
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      # setup-java no longer serves JDK 7; temurin 8 only donates its cacerts to the
+      # Zulu JDK 7 that .travis/seal-setup.sh installs (public jar: Build-Jdk 1.7.0_79).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Build jar (tests run on Travis)
+        env:
+          SEAL_JDK: zulu7.56.0.11-ca-jdk7.0.352-linux_x64
+        run: |
+          source .travis/seal-setup.sh
+          mvn -B -V -e -ntp -DskipTests clean package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jackson-databind-jar
+          path: target/jackson-databind-2.9.7.jar
+          if-no-files-found: error
